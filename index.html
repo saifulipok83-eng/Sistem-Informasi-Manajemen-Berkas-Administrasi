@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMBA - Sistem Informasi Manajemen Berkas dan Administrasi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        simba: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            500: '#7c3aed',
+                            600: '#6d28d9',
+                            700: '#5b21b6',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 antialiased overflow-x-hidden selection:bg-purple-200 selection:text-purple-900">
+
+    <!-- =========================================================
+         APP SHELL WRAPPER
+    ========================================================== -->
+    <div id="app" class="relative min-h-screen flex flex-col">
+
+        <!-- =====================================================
+             1. HEADER APLIKASI
+             Menampilkan tulisan "Pembaruan", ikon pencarian,
+             dan ikon menu tiga titik vertikal.
+        ====================================================== -->
+        <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+                <!-- Kiri: Tombol Toggle Sidebar & Judul "Pembaruan" -->
+                <div class="flex items-center gap-3">
+                    <button id="openSidebarBtn" type="button" aria-label="Buka menu navigasi"
+                        class="p-2.5 rounded-xl text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500/40">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h12" />
+                        </svg>
+                    </button>
+                    <div class="flex flex-col">
+                        <h1 id="headerTitle" class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 leading-tight">
+                            Pembaruan
+                        </h1>
+                        <span id="headerSubtitle" class="text-xs text-slate-500 hidden sm:inline">
+                            SIMBA &bull; Sistem Informasi Manajemen Berkas &amp; Administrasi
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Kanan: Ikon Pencarian & Menu Tiga Titik Vertikal -->
+                <div class="flex items-center gap-1 sm:gap-2 relative">
+                    <!-- Kotak Pencarian Cepat (Collapsible) -->
+                    <div id="searchContainer" class="hidden items-center bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 transition-all">
+                        <input id="searchInput" type="text" placeholder="Cari surat atau berkas..."
+                            class="bg-transparent text-sm text-slate-700 placeholder-slate-400 focus:outline-none w-36 sm:w-56" />
+                        <button id="closeSearchBtn" type="button" aria-label="Tutup pencarian" class="text-slate-400 hover:text-slate-600 ml-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Tombol Ikon Pencarian -->
+                    <button id="searchToggleBtn" type="button" aria-label="Cari berkas"
+                        class="p-2.5 rounded-xl text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500/40">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </button>
+
+                    <!-- Tombol Ikon Menu Tiga Titik Vertikal -->
+                    <button id="moreMenuBtn" type="button" aria-label="Menu lainnya"
+                        class="p-2.5 rounded-xl text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500/40">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <circle cx="12" cy="5" r="2" />
+                            <circle cx="12" cy="12" r="2" />
+                            <circle cx="12" cy="19" r="2" />
+                        </svg>
+                    </button>
+
+                    <!-- Dropdown Menu Tiga Titik -->
+                    <div id="moreMenuDropdown"
+                        class="hidden absolute right-0 top-14 w-56 bg-white rounded-2xl shadow-xl border border-slate-200/80 py-2 z-50">
+                        <button type="button" data-action="refresh"
+                            class="w-full px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-purple-50 hover:text-purple-700 flex items-center gap-3 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            Segarkan Pembaruan
+                        </button>
+                        <button type="button" data-action="export"
+                            class="w-full px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-purple-50 hover:text-purple-700 flex items-center gap-3 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            Unduh Ringkasan Laporan
+                        </button>
+                        <button type="button" data-action="reset"
+                            class="w-full px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-purple-50 hover:text-purple-700 flex items-center gap-3 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m0 0a8.001 8.001 0 0115.356 2M20 20v-5h-.581m0 0a8.003 8.003 0 01-15.357-2" />
+                            </svg>
+                            Reset Data Demo
+                        </button>
+                        <div class="my-1 border-t border-slate-100"></div>
+                        <button type="button" data-action="about"
+                            class="w-full px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-purple-50 hover:text-purple-700 flex items-center gap-3 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            Tentang SIMBA v2.4
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- =====================================================
+             8. OVERLAY TRANSPARAN GELAP
+             Terlihat saat sidebar terbuka (aktif secara default).
+        ====================================================== -->
+        <div id="sidebarOverlay"
+            class="fixed inset-0 z-30 bg-slate-900/45 backdrop-blur-[1.5px] transition-opacity duration-300 opacity-100"
+            aria-hidden="true">
+        </div>
+
+        <!-- =====================================================
+             2. SIDEBAR NAVIGASI
+             Panel putih di sisi kiri dengan logo S biru-ungu,
+             tulisan SIMBA ungu, menu terstruktur, dan kartu profil.
+        ====================================================== -->
+        <aside id="sidebarPanel"
+            class="fixed inset-y-0 left-0 z-40 w-[285px] sm:w-[300px] bg-white shadow-2xl border-r border-slate-200/80 flex flex-col justify-between transform transition-transform duration-300 ease-out translate-x-0">
+
+            <!-- Bagian Atas: Brand Logo SIMBA -->
+            <div class="px-5 pt-5 pb-4 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- Logo Huruf S Berwarna Biru-Ungu -->
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 shadow-md shadow-indigo-500/30 flex items-center justify-center shrink-0">
+                        <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M24.5 11.5C24.5 8.7 21.6 7 18 7C14.2 7 11.5 8.9 11.5 11.7C11.5 14.3 13.5 15.6 17.5 16.5L19.6 17C22.4 17.6 25.2 19 25.2 22.8C25.2 26.5 22 29 17.8 29C13.8 29 10.8 27 10.5 23.8"
+                                stroke="white" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+                            <circle cx="25.5" cy="10.5" r="2" fill="#C4B5FD" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-purple-700 to-indigo-600 bg-clip-text text-transparent leading-none">
+                            SIMBA
+                        </div>
+                        <p class="text-[11px] font-medium text-slate-400 mt-1">
+                            Manajemen Berkas &amp; Admin
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Tombol Tutup Sidebar -->
+                <button id="closeSidebarBtn" type="button" aria-label="Tutup menu navigasi"
+                    class="p-2 rounded-xl text-slate-400 hover:text-purple-700 hover:bg-purple-50 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Bagian Tengah: Daftar Menu Scrollable -->
+            <nav class="flex-1 overflow-y-auto px-4 py-4 space-y-6">
+
+                <!-- 3. MENU DASHBOARD -->
+                <div>
+                    <p class="px-3 mb-2 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                        DASHBOARD
+                    </p>
+                    <ul class="space-y-1">
+                        <li>
+                            <button type="button" data-menu="beranda"
+                                class="nav-item w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white shadow-md shadow-indigo-500/25">
+                                <!-- Ikon Rumah Berwarna Putih -->
+                                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h4.5v-6h3v6H18a1 1 0 001-1V9.5" />
+                                </svg>
+                                <span class="flex-1 text-left">Beranda</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 4. MENU OPERASIONAL -->
+                <div>
+                    <p class="px-3 mb-2 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                        OPERASIONAL
+                    </p>
+                    <ul class="space-y-1">
+                        <!-- Surat Keluar: Ikon Pesawat Kertas -->
+                        <li>
+                            <button type="button" data-menu="surat-keluar"
+                                class="nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition-all duration-200">
+                                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+                                </svg>
+                                <span class="flex-1 text-left">Surat Keluar</span>
+                            </button>
+                        </li>
+
+                        <!-- Antrean TTD: Ikon Kotak Centang -->
+                        <li>
+                            <button type="button" data-menu="antrean-ttd"
+                                class="nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition-all duration-200">
+                                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <rect x="3" y="3" width="18" height="18" rx="4" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.5l2.5 2.5 4.8-5.5" />
+                                </svg>
+                                <span class="flex-1 text-left">Antrean TTD</span>
+                            </button>
+                        </li>
+
+                        <!-- Surat Masuk: Ikon Kotak Masuk -->
+                        <li>
+                            <button type="button" data-menu="surat-masuk"
+                                class="nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition-all duration-200">
+                                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-3.586a1 1 0 00-.707.293l-1.414 1.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-1.414-1.414A1 1 0 007.586 13H4" />
+                                </svg>
+                                <span class="flex-1 text-left">Surat Masuk</span>
+                            </button>
+                        </li>
+
+                        <!-- File Surat: Ikon Folder -->
+                        <li>
+                            <button type="button" data-menu="file-surat"
+                                class="nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition-all duration-200">
+                                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4.586a1 1 0 01.707.293L12 7h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+                                </svg>
+                                <span class="flex-1 text-left">File Surat</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 5. MENU ARSIP & SISTEM -->
+                <div>
+                    <p class="px-3 mb-2 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                        ARSIP &amp; SISTEM
+                    </p>
+                    <ul class="space-y-1">
+                        <!-- Buku Agenda: Ikon Buku -->
+                        <li>
+                            <button type="button" data-menu="buku-agenda"
+                                class="nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition-all duration-200">
+                                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                </svg>
+                                <span class="flex-1 text-left">Buku Agenda</span>
+                            </button>
+                        </li>
+
+                        <!-- Master Data: Ikon Tabel dan Angka 31 -->
+                        <li>
+                            <button type="button" data-menu="master-data"
+                                class="nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition-all duration-200">
+                                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M9 4v16M15 4v16" />
+                                </svg>
+                                <span class="flex-1 text-left">Master Data</span>
+                                <span id="badgeMasterData" class="nav-badge px-2.5 py-0.5 text-xs font-bold rounded-full bg-purple-100 text-purple-700">
+                                    31
+                                </span>
+                            </button>
+                        </li>
+
+                        <!-- Pengaturan: Ikon Roda Gigi dan Angka 2 -->
+                        <li>
+                            <button type="button" data-menu="pengaturan"
+                                class="nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition-all duration-200">
+                                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                                <span class="flex-1 text-left">Pengaturan</span>
+                                <span id="badgePengaturan" class="nav-badge px-2.5 py-0.5 text-xs font-bold rounded-full bg-indigo-100 text-indigo-700">
+                                    2
+                                </span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- 6. BAGIAN PROFIL DI BAWAH SIDEBAR -->
+            <div class="p-4 border-t border-slate-100 bg-gradient-to-b from-white to-purple-50/40">
+                <div class="bg-white rounded-2xl p-3 border border-purple-200/80 shadow-sm shadow-purple-500/10 flex items-center justify-between gap-3 relative overflow-hidden">
+                    <!-- Aksen Ungu di Sisi Kiri Kartu -->
+                    <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-purple-600 to-indigo-600"></div>
+
+                    <div class="flex items-center gap-3 pl-1.5 min-w-0">
+                        <!-- Ikon Avatar KS -->
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-sm shrink-0">
+                            KS
+                        </div>
+                        <div class="min-w-0">
+                            <p id="sidebarProfileName" class="text-sm font-bold text-slate-800 truncate">Kepala Sekolah</p>
+                            <p id="sidebarProfileRole" class="text-[11px] font-medium text-purple-600 truncate">Administrator Utama</p>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Keluar -->
+                    <button id="logoutBtn" type="button" title="Keluar dari SIMBA" aria-label="Keluar"
+                        class="p-2 rounded-xl text-purple-600 bg-purple-50 hover:bg-rose-50 hover:text-rose-600 transition-colors shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- =====================================================
+             7. KONTEN UTAMA DASHBOARD
+             Terlihat sebagian di kanan sidebar saat overlay aktif,
+             berisi ilustrasi 2 orang bekerja dengan laptop,
+             sertifikat, ornamen penghargaan, dan kartu informasi.
+        ====================================================== -->
+        <main id="mainContent" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+            <!-- HERO BANNER DASHBOARD DENGAN ILUSTRASI -->
+            <section id="heroSection"
+                class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-purple-600 to-violet-700 text-white shadow-lg shadow-indigo-500/20 p-6 sm:p-8">
+                <!-- Ornamen Latar Belakang -->
+                <div class="absolute -top-12 -right-12 w-56 h-56 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="absolute -bottom-16 left-1/3 w-64 h-64 bg-blue-400/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Teks Sambutan & Ringkasan -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-xs font-semibold">
+                            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                            Pembaruan Sistem Administrasi Aktif
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+                            Selamat Datang di Dashboard <span class="text-amber-300">SIMBA</span>
+                        </h2>
+                        <p class="text-sm sm:text-base text-indigo-100 leading-relaxed max-w-xl">
+                            Kelola surat masuk, surat keluar, antrean tanda tangan digital, hingga arsip dokumen sekolah secara cepat, tertib, dan terintegrasi dalam satu panel kerja.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-3 pt-1">
+                            <button type="button" data-quick-nav="antrean-ttd"
+                                class="px-4 py-2.5 rounded-xl bg-white text-purple-700 font-semibold text-sm shadow-sm hover:bg-purple-50 transition-colors">
+                                Cek Antrean TTD (<span id="heroAntreanCount">3</span>)
+                            </button>
+                            <button type="button" id="heroCreateSuratBtn"
+                                class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-semibold text-sm backdrop-blur-sm transition-colors">
+                                + Buat Surat Baru
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ilustrasi SVG: Dua Orang Bekerja dengan Laptop, Dokumen Sertifikat & Ornamen Penghargaan -->
+                    <div class="lg:col-span-6 flex justify-center lg:justify-end">
+                        <div class="w-full max-w-md bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/20 shadow-inner">
+                            <svg viewBox="0 0 460 270" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi dua orang bekerja menggunakan laptop bersama dokumen sertifikat dan ornamen penghargaan">
+                                <!-- Latar Kartu Ilustrasi -->
+                                <rect x="6" y="6" width="448" height="258" rx="18" fill="#F8FAFC" />
+                                <!-- Aksen Lengkung Pastel -->
+                                <path d="M6 190C90 155 170 215 270 185C350 160 405 170 454 148V246C454 256 446 264 436 264H24C14 264 6 256 6 246V190Z" fill="#EDE9FE" />
+
+                                <!-- Ornamen Bintang & Penghargaan di Latar -->
+                                <path d="M58 46L61.5 53.5L69.5 54.5L63.5 60L65 68L58 64L51 68L52.5 60L46.5 54.5L54.5 53.5L58 46Z" fill="#FBBF24" />
+                                <path d="M402 40L404.5 45.5L410.5 46.2L406 50.2L407.2 56L402 53L396.8 56L398 50.2L393.5 46.2L399.5 45.5L402 40Z" fill="#F59E0B" />
+                                <circle cx="385" cy="74" r="4" fill="#818CF8" />
+                                <circle cx="84" cy="82" r="3.5" fill="#A78BFA" />
+
+                                <!-- DOKUMEN SERTIFIKAT DI TENGAH ATAS -->
+                                <g>
+                                    <rect x="168" y="24" width="124" height="82" rx="10" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="2" />
+                                    <rect x="176" y="32" width="108" height="66" rx="6" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.2" stroke-dasharray="4 3" />
+                                    <!-- Judul & Garis Teks Sertifikat -->
+                                    <rect x="200" y="42" width="60" height="6" rx="3" fill="#6D28D9" />
+                                    <rect x="190" y="54" width="80" height="4" rx="2" fill="#A78BFA" />
+                                    <rect x="198" y="63" width="64" height="4" rx="2" fill="#C4B5FD" />
+                                    <rect x="192" y="76" width="38" height="3.5" rx="1.75" fill="#94A3B8" />
+                                    <!-- Segel Medali Penghargaan pada Sertifikat -->
+                                    <path d="M262 84L258 102L266 98L274 102L270 84" fill="#EF4444" />
+                                    <circle cx="266" cy="79" r="11" fill="#FBBF24" stroke="#F59E0B" stroke-width="2" />
+                                    <path d="M266 73L267.8 76.8L272 77.3L268.9 80.2L269.7 84.3L266 82.3L262.3 84.3L263.1 80.2L260 77.3L264.2 76.8L266 73Z" fill="#FFFBEB" />
+                                </g>
+
+                                <!-- ORNAMEN PIALA PENGHARGAAN DI KANAN ATAS -->
+                                <g transform="translate(328, 34)">
+                                    <rect x="0" y="0" width="44" height="44" rx="12" fill="#FEF3C7" stroke="#FDE68A" stroke-width="1.5" />
+                                    <path d="M15 13H29V20C29 24 26 27 22 27C18 27 15 24 15 20V13Z" fill="#F59E0B" />
+                                    <path d="M15 15H11.5C11.5 19 13 21 15 21M29 15H32.5C32.5 19 31 21 29 21" stroke="#D97706" stroke-width="2" stroke-linecap="round" />
+                                    <rect x="20" y="27" width="4" height="5" fill="#D97706" />
+                                    <rect x="15" y="32" width="14" height="3.5" rx="1.75" fill="#B45309" />
+                                </g>
+
+                                <!-- ORNAMEN DOKUMEN TERVERIFIKASI DI KIRI ATAS -->
+                                <g transform="translate(88, 36)">
+                                    <rect x="0" y="0" width="46" height="44" rx="12" fill="#DBEAFE" stroke="#BFDBFE" stroke-width="1.5" />
+                                    <rect x="10" y="12" width="26" height="4" rx="2" fill="#3B82F6" />
+                                    <rect x="10" y="20" width="18" height="4" rx="2" fill="#60A5FA" />
+                                    <circle cx="32" cy="30" r="7" fill="#10B981" />
+                                    <path d="M29 30L31.2 32.2L35.2 28.2" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                </g>
+
+                                <!-- MEJA KERJA BERSAMA -->
+                                <rect x="44" y="206" width="372" height="14" rx="7" fill="#4338CA" />
+                                <rect x="74" y="220" width="12" height="34" rx="4" fill="#312E81" />
+                                <rect x="374" y="220" width="12" height="34" rx="4" fill="#312E81" />
+
+                                <!-- ORANG 1 (KIRI) BEKERJA DENGAN LAPTOP -->
+                                <g>
+                                    <!-- Kepala & Rambut -->
+                                    <circle cx="118" cy="134" r="18" fill="#FDBA74" />
+                                    <path d="M100 132C100 120 109 113 120 113C131 113 137 121 136 130C129 126 118 125 100 132Z" fill="#1E293B" />
+                                    <!-- Badan / Kemeja Ungu -->
+                                    <path d="M88 206C88 175 100 158 120 158C140 158 152 175 152 206H88Z" fill="#7C3AED" />
+                                    <!-- Kerah Putih -->
+                                    <path d="M112 158L120 170L128 158" fill="#FFFFFF" />
+                                    <!-- Lengan Mengetik -->
+                                    <path d="M134 176L162 195" stroke="#6D28D9" stroke-width="11" stroke-linecap="round" />
+                                    <circle cx="164" cy="196" r="5.5" fill="#FDBA74" />
+                                    <!-- Laptop Orang 1 -->
+                                    <path d="M150 206H204L194 172H142L150 206Z" fill="#1E293B" />
+                                    <path d="M148 176H190L198 202H154L148 176Z" fill="#38BDF8" />
+                                    <rect x="148" y="202" width="66" height="4" rx="2" fill="#475569" />
+                                </g>
+
+                                <!-- ORANG 2 (KANAN) BEKERJA DENGAN LAPTOP -->
+                                <g>
+                                    <!-- Kepala & Rambut / Hijab Modern -->
+                                    <circle cx="342" cy="134" r="18" fill="#FED7AA" />
+                                    <path d="M322 135C322 119 331 112 343 112C356 112 364 121 364 137C364 146 360 154 355 158H330C325 154 322 145 322 135Z" fill="#4F46E5" />
+                                    <circle cx="340" cy="134" r="13.5" fill="#FED7AA" />
+                                    <!-- Badan / Blazer Biru -->
+                                    <path d="M308 206C308 174 321 158 342 158C363 158 376 174 376 206H308Z" fill="#2563EB" />
+                                    <!-- Lengan Mengetik -->
+                                    <path d="M324 176L298 195" stroke="#1D4ED8" stroke-width="11" stroke-linecap="round" />
+                                    <circle cx="296" cy="196" r="5.5" fill="#FED7AA" />
+                                    <!-- Laptop Orang 2 -->
+                                    <path d="M310 206H256L266 172H318L310 206Z" fill="#1E293B" />
+                                    <path d="M312 176H270L262 202H306L312 176Z" fill="#A78BFA" />
+                                    <rect x="246" y="202" width="66" height="4" rx="2" fill="#475569" />
+                                </g>
+
+                                <!-- Tumpukan Berkas Kecil di Tengah Meja -->
+                                <rect x="218" y="198" width="24" height="8" rx="2" fill="#F43F5E" />
+                                <rect x="220" y="191" width="20" height="7" rx="2" fill="#10B981" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- KARTU INFORMASI DASHBOARD (KPI CARDS) -->
+            <section id="kpiSection" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Kartu 1: Surat Masuk -->
+                <button type="button" data-quick-nav="surat-masuk"
+                    class="text-left bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-200 transition-all">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-3.586a1 1 0 00-.707.293l-1.414 1.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-1.414-1.414A1 1 0 007.586 13H4" />
+                            </svg>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">Aktif</span>
+                    </div>
+                    <p class="text-xs font-medium text-slate-500">Surat Masuk</p>
+                    <p id="kpiSuratMasuk" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+                </button>
+
+                <!-- Kartu 2: Surat Keluar -->
+                <button type="button" data-quick-nav="surat-keluar"
+                    class="text-left bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-purple-200 transition-all">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+                            </svg>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700">Terbit</span>
+                    </div>
+                    <p class="text-xs font-medium text-slate-500">Surat Keluar</p>
+                    <p id="kpiSuratKeluar" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+                </button>
+
+                <!-- Kartu 3: Antrean TTD -->
+                <button type="button" data-quick-nav="antrean-ttd"
+                    class="text-left bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-amber-200 transition-all">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <rect x="3" y="3" width="18" height="18" rx="4" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.5l2.5 2.5 4.8-5.5" />
+                            </svg>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700">Perlu Aksi</span>
+                    </div>
+                    <p class="text-xs font-medium text-slate-500">Antrean TTD Kepala Sekolah</p>
+                    <p id="kpiAntreanTtd" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+                </button>
+
+                <!-- Kartu 4: Master Data & Arsip -->
+                <button type="button" data-quick-nav="file-surat"
+                    class="text-left bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4.586a1 1 0 01.707.293L12 7h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+                            </svg>
+                        </div>
+                        <span id="kpiMasterBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">31 Master</span>
+                    </div>
+                    <p class="text-xs font-medium text-slate-500">Total File &amp; Arsip Digital</p>
+                    <p id="kpiTotalArsip" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+                </button>
+            </section>
+
+            <!-- PANEL KONTEN DINAMIS SESUAI MENU AKTIF -->
+            <section id="dynamicModuleSection" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="px-6 py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 id="moduleHeading" class="text-base sm:text-lg font-bold text-slate-900">
+                            Pembaruan Berkas &amp; Aktivitas Terbaru
+                        </h3>
+                        <p id="moduleDescription" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                            Pantau status surat, disposisi, dan tanda tangan elektronik secara real-time.
+                        </p>
+                    </div>
+                    <div id="moduleActions" class="flex flex-wrap items-center gap-2">
+                        <!-- Tombol aksi dinamis per menu -->
+                    </div>
+                </div>
+
+                <!-- Bar Filter / Tab Sub-Menu Dinamis -->
+                <div id="moduleFilterBar" class="hidden px-6 py-3 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                    <!-- Dirender oleh JavaScript -->
+                </div>
+
+                <!-- Konten Utama Modul (Daftar / Tabel / Form Pengaturan) -->
+                <div id="moduleContentContainer">
+                    <!-- Dirender oleh JavaScript -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- =========================================================
+         MODAL DINAMIS (FORM, PRATINJAU DOKUMEN, TTE, DISPOSISI)
+    ========================================================== -->
+    <div id="actionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-100 overflow-hidden my-auto">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-purple-50/80 to-indigo-50/60">
+                <h4 id="actionModalTitle" class="text-base font-bold text-slate-900">Judul Modal</h4>
+                <button id="closeActionModalBtn" type="button" aria-label="Tutup modal"
+                    class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-white transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="actionModalBody" class="p-6 max-h-[75vh] overflow-y-auto">
+                <!-- Konten form / pratinjau dirender oleh JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         LAYAR LOGIN (MUNCUL SAAT PENGGUNA KELUAR)
+    ========================================================== -->
+    <div id="loginScreen" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-7 shadow-2xl text-center space-y-5">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 shadow-lg flex items-center justify-center">
+                <svg class="w-10 h-10" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M24.5 11.5C24.5 8.7 21.6 7 18 7C14.2 7 11.5 8.9 11.5 11.7C11.5 14.3 13.5 15.6 17.5 16.5L19.6 17C22.4 17.6 25.2 19 25.2 22.8C25.2 26.5 22 29 17.8 29C13.8 29 10.8 27 10.5 23.8"
+                        stroke="white" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-2xl font-extrabold bg-gradient-to-r from-purple-700 to-indigo-600 bg-clip-text text-transparent">SIMBA</h2>
+                <p class="text-xs text-slate-500 mt-1">Sistem Informasi Manajemen Berkas &amp; Administrasi</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-100 text-left flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0">KS</div>
+                <div>
+                    <p class="text-sm font-bold text-slate-800">Kepala Sekolah</p>
+                    <p class="text-xs text-purple-600">Sesi telah diakhiri</p>
+                </div>
+            </div>
+            <button id="reloginBtn" type="button"
+                class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white font-semibold text-sm shadow-md hover:opacity-95 transition-opacity">
+                Masuk Kembali ke SIMBA
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL KONFIRMASI KELUAR (PENGGANTI alert / confirm)
+    ========================================================== -->
+    <div id="logoutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+            </div>
+            <div>
+                <h4 class="text-lg font-bold text-slate-900">Keluar dari SIMBA?</h4>
+                <p class="text-sm text-slate-500 mt-1">
+                    Anda masuk sebagai <strong>Kepala Sekolah (KS)</strong>. Pastikan seluruh antrean tanda tangan telah disimpan.
+                </p>
+            </div>
+            <div class="flex items-center gap-3 pt-2">
+                <button id="cancelLogoutBtn" type="button"
+                    class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-colors">
+                    Batal
+                </button>
+                <button id="confirmLogoutBtn" type="button"
+                    class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 text-white font-semibold text-sm shadow-sm hover:opacity-95 transition-opacity">
+                    Ya, Keluar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         TOAST NOTIFIKASI
+    ========================================================== -->
+    <div id="toast"
+        class="pointer-events-none fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium max-w-xs sm:max-w-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-purple-400 shrink-0"></span>
+        <span id="toastMessage">Notifikasi SIMBA</span>
+    </div>
+
+    <!-- =========================================================
+         JAVASCRIPT LOGIKA INTERAKTIF LENGKAP SIMBA
+    ========================================================== -->
+    <script>
+        (function () {
+            const STORAGE_KEY = 'simba_app_state_v2';
+
+            // =====================================================
+            // DATA DEFAULT (TERINTEGRASI ANTAR SEMUA MODUL)
+            // =====================================================
+            function createDefaultState() {
+                return {
+                    suratKeluar: [
+                        { id: 'SK-1', code: '421.3/108/SK/2026', title: 'SK Pembagian Tugas Mengajar Semester Genap', tujuan: 'Seluruh Guru & Staf', kategori: 'Surat Keputusan', tanggal: '2026-12-22', status: 'Menunggu TTD', ringkasan: 'Penetapan jadwal dan beban mengajar guru untuk semester genap tahun pelajaran 2026/2027.', pembuat: 'Waka Kurikulum', signedAt: null },
+                        { id: 'SK-2', code: '900/019/BOS/2026', title: 'Berita Acara Pengesahan RKAS Tahap II', tujuan: 'Dinas Pendidikan & Komite', kategori: 'Keuangan', tanggal: '2026-12-22', status: 'Menunggu TTD', ringkasan: 'Pengesahan rencana kegiatan dan anggaran sekolah tahap kedua tahun anggaran 2026.', pembuat: 'Bendahara Sekolah', signedAt: null },
+                        { id: 'SK-3', code: '422/091/SRT/2026', title: 'Piagam Penghargaan Juara Lomba Literasi', tujuan: 'Siswa Berprestasi', kategori: 'Sertifikat', tanggal: '2026-12-21', status: 'Menunggu TTD', ringkasan: 'Pemberian penghargaan kepada 12 siswa pemenang lomba literasi tingkat kabupaten.', pembuat: 'Waka Kesiswaan', signedAt: null },
+                        { id: 'SK-4', code: '800/045/ST/2026', title: 'Surat Tugas Pendampingan Olimpiade Sains', tujuan: 'Guru Pembimbing OSN', kategori: 'Surat Tugas', tanggal: '2026-12-20', status: 'Terkirim', ringkasan: 'Menugaskan guru pembimbing untuk mendampingi tim OSN sekolah di tingkat provinsi.', pembuat: 'Tata Usaha', signedAt: '2026-12-20 09:30' },
+                        { id: 'SK-5', code: '421/044/UND/2026', title: 'Undangan Rapat Komite Sekolah & Wali Murid', tujuan: 'Pengurus Komite Sekolah', kategori: 'Undangan', tanggal: '2026-12-19', status: 'Ditandatangani', ringkasan: 'Undangan koordinasi program peningkatan mutu akademik dan ekstrakurikuler.', pembuat: 'Tata Usaha', signedAt: '2026-12-19 14:15' },
+                        { id: 'SK-6', code: '422/043/KET/2026', title: 'Surat Keterangan Aktif Siswa Kelas XII', tujuan: 'Orang Tua / Wali Siswa', kategori: 'Keterangan', tanggal: '2026-12-18', status: 'Draf', ringkasan: 'Keterangan status aktif peserta didik untuk keperluan pendaftaran beasiswa.', pembuat: 'Tata Usaha', signedAt: null }
+                    ],
+                    suratMasuk: [
+                        { id: 'SM-1', code: '005/214/SM/2026', title: 'Undangan Rapat Koordinasi Dinas Pendidikan', pengirim: 'Dinas Pendidikan Kabupaten', tanggal: '2026-12-22', sifat: 'Segera', status: 'Baru', disposisiKe: '', catatanDisposisi: '', ringkasan: 'Undangan rapat evaluasi kinerja kepala sekolah dan kesiapan administrasi digital.' },
+                        { id: 'SM-2', code: '420/198/ED/2026', title: 'Surat Edaran Kalender Pendidikan 2026/2027', pengirim: 'Cabang Dinas Wilayah', tanggal: '2026-12-20', sifat: 'Penting', status: 'Didisposisi', disposisiKe: 'Waka Kurikulum', catatanDisposisi: 'Mohon sesuaikan jadwal ujian dan hari efektif sekolah.', ringkasan: 'Pedoman penyusunan kalender akademik semester genap dan libur nasional.' },
+                        { id: 'SM-3', code: '045/180/PRM/2026', title: 'Permohonan Kerja Sama Praktik Lapangan', pengirim: 'Universitas Mitra Pendidikan', tanggal: '2026-12-18', sifat: 'Biasa', status: 'Selesai', disposisiKe: 'Waka Humas', catatanDisposisi: 'Koordinasikan jadwal penerimaan mahasiswa PPL.', ringkasan: 'Pengajuan penempatan 8 mahasiswa praktik mengajar selama 2 bulan.' }
+                    ],
+                    files: [
+                        { id: 'FL-1', code: 'DOC-2026-01', name: 'Sertifikat_Penghargaan_Siswa_2026.pdf', folder: 'Sertifikat', size: '1.4 MB', updated: '2026-12-22', owner: 'Kepala Sekolah' },
+                        { id: 'FL-2', code: 'DOC-2026-02', name: 'SK_Pembagian_Tugas_Genap_2026.pdf', folder: 'Surat Keputusan', size: '2.1 MB', updated: '2026-12-22', owner: 'Waka Kurikulum' },
+                        { id: 'FL-3', code: 'DOC-2026-03', name: 'Scan_Undangan_Dinas_Pendidikan.pdf', folder: 'Surat Masuk', size: '860 KB', updated: '2026-12-21', owner: 'Tata Usaha' },
+                        { id: 'FL-4', code: 'DOC-2026-04', name: 'Surat_Tugas_OSN_Provinsi.pdf', folder: 'Surat Keluar', size: '540 KB', updated: '2026-12-20', owner: 'Tata Usaha' },
+                        { id: 'FL-5', code: 'DOC-2026-05', name: 'Rekap_RKAS_Tahap_II_2026.pdf', folder: 'Surat Keputusan', size: '3.2 MB', updated: '2026-12-19', owner: 'Bendahara Sekolah' }
+                    ],
+                    masterData: {
+                        klasifikasi: [
+                            { id: 'K-1', kode: '005', nama: 'Undangan Resmi', ket: 'Rapat & acara kedinasan' },
+                            { id: 'K-2', kode: '045', nama: 'Kerja Sama & Kemitraan', ket: 'MoU instansi & kampus' },
+                            { id: 'K-3', kode: '090', nama: 'Perjalanan Dinas (SPPD)', ket: 'Tugas luar daerah' },
+                            { id: 'K-4', kode: '420', nama: 'Pendidikan Umum', ket: 'Edaran & kebijakan dinas' },
+                            { id: 'K-5', kode: '421', nama: 'Sekolah & Kurikulum', ket: 'Kegiatan belajar mengajar' },
+                            { id: 'K-6', kode: '421.3', nama: 'SK Pembagian Tugas', ket: 'Penetapan jadwal guru' },
+                            { id: 'K-7', kode: '422', nama: 'Administrasi Kesiswaan', ket: 'Mutasi, keterangan, piagam' },
+                            { id: 'K-8', kode: '423', nama: 'Metode & Evaluasi Belajar', ket: 'Ujian & rapor' },
+                            { id: 'K-9', kode: '424', nama: 'Tenaga Pengajar', ket: 'Pembinaan & diklat guru' },
+                            { id: 'K-10', kode: '425', nama: 'Sarana & Prasarana', ket: 'Inventaris gedung & lab' },
+                            { id: 'K-11', kode: '800', nama: 'Kepegawaian & Surat Tugas', ket: 'Penugasan pegawai' },
+                            { id: 'K-12', kode: '821', nama: 'Pengangkatan & Mutasi', ket: 'Administrasi ASN/GTT' },
+                            { id: 'K-13', kode: '850', nama: 'Cuti Pegawai', ket: 'Permohonan izin & cuti' },
+                            { id: 'K-14', kode: '890', nama: 'Pendidikan & Pelatihan', ket: 'Workshop & bimtek' },
+                            { id: 'K-15', kode: '900', nama: 'Keuangan & BOS', ket: 'RKAS & pelaporan dana' },
+                            { id: 'K-16', kode: '910', nama: 'Anggaran Tahunan', ket: 'Rencana belanja sekolah' },
+                            { id: 'K-17', kode: '930', nama: 'Verifikasi Keuangan', ket: 'Audit internal' },
+                            { id: 'K-18', kode: '970', nama: 'Pajak & Retribusi', ket: 'Pelaporan pajak bendahara' }
+                        ],
+                        pejabat: [
+                            { id: 'P-1', kode: 'KS', nama: 'Kepala Sekolah', ket: 'Penanda Tangan Utama (TTE)' },
+                            { id: 'P-2', kode: 'WK-KUR', nama: 'Waka Kurikulum', ket: 'Bidang Akademik' },
+                            { id: 'P-3', kode: 'WK-KES', nama: 'Waka Kesiswaan', ket: 'Bidang Kesiswaan & Prestasi' },
+                            { id: 'P-4', kode: 'WK-SAR', nama: 'Waka Sarpras', ket: 'Bidang Fasilitas Sekolah' },
+                            { id: 'P-5', kode: 'WK-HUM', nama: 'Waka Humas', ket: 'Bidang Hubungan Masyarakat' },
+                            { id: 'P-6', kode: 'KTU', nama: 'Kepala Tata Usaha', ket: 'Koordinator Administrasi' },
+                            { id: 'P-7', kode: 'BND', nama: 'Bendahara Sekolah', ket: 'Pengelola Dana BOS/RKAS' },
+                            { id: 'P-8', kode: 'OP-SIM', nama: 'Operator SIMBA', ket: 'Pengelola Arsip Digital' }
+                        ],
+                        templat: [
+                            { id: 'T-1', kode: 'TMP-01', nama: 'Templat Surat Tugas Resmi', ket: 'Format Kop Sekolah + TTE' },
+                            { id: 'T-2', kode: 'TMP-02', nama: 'Templat SK Kepala Sekolah', ket: 'Format Konsideran Lengkap' },
+                            { id: 'T-3', kode: 'TMP-03', nama: 'Templat Undangan Rapat', ket: 'Format Lampiran Jadwal' },
+                            { id: 'T-4', kode: 'TMP-04', nama: 'Templat Surat Keterangan Siswa', ket: 'Format Standar Dapodik' },
+                            { id: 'T-5', kode: 'TMP-05', nama: 'Templat Sertifikat Penghargaan', ket: 'Format Ornamen Emas + QR' }
+                        ]
+                    },
+                    pengaturan: {
+                        namaSekolah: 'SMA Negeri 1 Nusantara',
+                        namaKepsek: 'Kepala Sekolah',
+                        nipKepsek: '19780412 200501 1 008',
+                        alamatSekolah: 'Jl. Pendidikan No. 12, Arjasa, Jawa Timur',
+                        notifTtd: true,
+                        autoBackup: false,
+                        updates: [
+                            { id: 'UPD-1', title: 'Pembaruan Sertifikat Tanda Tangan Elektronik (TTE)', desc: 'Perbarui kunci sertifikat TTE Kepala Sekolah untuk periode 2027.', resolved: false, actionLabel: 'Perbarui TTE' },
+                            { id: 'UPD-2', title: 'Pencadangan Otomatis Cloud Arsip Sekolah', desc: 'Aktifkan pencadangan mingguan agar seluruh berkas SIMBA aman.', resolved: false, actionLabel: 'Aktifkan Backup' }
+                        ]
+                    },
+                    activities: [
+                        { id: 'ACT-1', code: '421.3/108/SK/2026', title: 'SK Pembagian Tugas Mengajar Semester Genap', meta: 'Antrean TTD • Diajukan oleh Waka Kurikulum', time: 'Baru saja', status: 'Menunggu TTD', targetMenu: 'antrean-ttd' },
+                        { id: 'ACT-2', code: '005/214/SM/2026', title: 'Undangan Rapat Koordinasi Dinas Pendidikan', meta: 'Surat Masuk • Dinas Pendidikan Kabupaten', time: '42 menit lalu', status: 'Baru', targetMenu: 'surat-masuk' },
+                        { id: 'ACT-3', code: 'DOC-2026-01', title: 'Sertifikat Penghargaan Siswa Berprestasi', meta: 'File Surat • Terverifikasi Kepala Sekolah', time: '2 jam lalu', status: 'Selesai', targetMenu: 'file-surat' },
+                        { id: 'ACT-4', code: '800/045/ST/2026', title: 'Surat Tugas Pendampingan Olimpiade Sains', meta: 'Surat Keluar • Tata Usaha', time: 'Kemarin', status: 'Terkirim', targetMenu: 'surat-keluar' }
+                    ]
+                };
+            }
+
+            // Muat State dari localStorage
+            let state = (function loadState() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) return JSON.parse(saved);
+                } catch (e) {
+                    console.warn('Gagal memuat state lokal:', e);
+                }
+                return createDefaultState();
+            })();
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    console.warn('Gagal menyimpan state lokal:', e);
+                }
+            }
+
+            // State UI Lokal
+            let currentMenuKey = 'beranda';
+            let activeFilter = 'Semua';
+            let activeMasterTab = 'klasifikasi';
+            let toastTimer = null;
+
+            // Referensi Elemen DOM
+            const sidebarPanel = document.getElementById('sidebarPanel');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            const openSidebarBtn = document.getElementById('openSidebarBtn');
+            const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+            const navItems = document.querySelectorAll('.nav-item');
+
+            const headerTitle = document.getElementById('headerTitle');
+            const heroSection = document.getElementById('heroSection');
+            const kpiSection = document.getElementById('kpiSection');
+            const moduleHeading = document.getElementById('moduleHeading');
+            const moduleDescription = document.getElementById('moduleDescription');
+            const moduleActions = document.getElementById('moduleActions');
+            const moduleFilterBar = document.getElementById('moduleFilterBar');
+            const moduleContentContainer = document.getElementById('moduleContentContainer');
+
+            const badgeMasterData = document.getElementById('badgeMasterData');
+            const badgePengaturan = document.getElementById('badgePengaturan');
+            const sidebarProfileName = document.getElementById('sidebarProfileName');
+
+            const searchToggleBtn = document.getElementById('searchToggleBtn');
+            const searchContainer = document.getElementById('searchContainer');
+            const searchInput = document.getElementById('searchInput');
+            const closeSearchBtn = document.getElementById('closeSearchBtn');
+
+            const moreMenuBtn = document.getElementById('moreMenuBtn');
+            const moreMenuDropdown = document.getElementById('moreMenuDropdown');
+
+            const actionModal = document.getElementById('actionModal');
+            const actionModalTitle = document.getElementById('actionModalTitle');
+            const actionModalBody = document.getElementById('actionModalBody');
+            const closeActionModalBtn = document.getElementById('closeActionModalBtn');
+
+            const logoutBtn = document.getElementById('logoutBtn');
+            const logoutModal = document.getElementById('logoutModal');
+            const cancelLogoutBtn = document.getElementById('cancelLogoutBtn');
+            const confirmLogoutBtn = document.getElementById('confirmLogoutBtn');
+            const loginScreen = document.getElementById('loginScreen');
+            const reloginBtn = document.getElementById('reloginBtn');
+
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+
+            // =====================================================
+            // UTILITAS UI & NOTIFIKASI
+            // =====================================================
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function showToast(message) {
+                toastMessage.textContent = message;
+                toast.classList.remove('translate-y-16', 'opacity-0');
+                toast.classList.add('translate-y-0', 'opacity-100');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('translate-y-0', 'opacity-100');
+                    toast.classList.add('translate-y-16', 'opacity-0');
+                }, 3000);
+            }
+
+            function openModal(title, htmlContent) {
+                actionModalTitle.textContent = title;
+                actionModalBody.innerHTML = htmlContent;
+                actionModal.classList.remove('hidden');
+            }
+
+            function closeModal() {
+                actionModal.classList.add('hidden');
+            }
+
+            function openSidebar() {
+                sidebarPanel.classList.remove('-translate-x-full');
+                sidebarPanel.classList.add('translate-x-0');
+                sidebarOverlay.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+                sidebarOverlay.classList.add('opacity-100');
+            }
+
+            function closeSidebar() {
+                sidebarPanel.classList.remove('translate-x-0');
+                sidebarPanel.classList.add('-translate-x-full');
+                sidebarOverlay.classList.remove('opacity-100');
+                sidebarOverlay.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    if (sidebarPanel.classList.contains('-translate-x-full')) {
+                        sidebarOverlay.classList.add('hidden');
+                    }
+                }, 280);
+            }
+
+            function addActivity(code, title, meta, status, targetMenu) {
+                state.activities.unshift({
+                    id: 'ACT-' + Date.now(),
+                    code,
+                    title,
+                    meta,
+                    time: 'Baru saja',
+                    status,
+                    targetMenu
+                });
+                if (state.activities.length > 15) state.activities.pop();
+            }
+
+            function getStatusBadgeClass(status) {
+                const map = {
+                    'Menunggu TTD': 'bg-amber-50 text-amber-700 border border-amber-200/70',
+                    'Perlu TTD': 'bg-amber-50 text-amber-700 border border-amber-200/70',
+                    'Ditandatangani': 'bg-emerald-50 text-emerald-700 border border-emerald-200/70',
+                    'Terkirim': 'bg-purple-50 text-purple-700 border border-purple-200/70',
+                    'Draf': 'bg-slate-100 text-slate-600 border border-slate-200',
+                    'Revisi': 'bg-rose-50 text-rose-700 border border-rose-200/70',
+                    'Baru': 'bg-blue-50 text-blue-700 border border-blue-200/70',
+                    'Didisposisi': 'bg-indigo-50 text-indigo-700 border border-indigo-200/70',
+                    'Selesai': 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
+                };
+                return map[status] || 'bg-slate-100 text-slate-700';
+            }
+
+            function downloadTextFile(filename, content, mimeType = 'text/plain;charset=utf-8') {
+                const blob = new Blob([content], { type: mimeType });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            // =====================================================
+            // PERBARUI ANGKA KPI & BADGE SIDEBAR SECARA LIVE
+            // =====================================================
+            function updateCounters() {
+                const pendingTtd = state.suratKeluar.filter(s => s.status === 'Menunggu TTD').length;
+                const totalMaster = state.masterData.klasifikasi.length + state.masterData.pejabat.length + state.masterData.templat.length;
+                const pendingUpdates = state.pengaturan.updates.filter(u => !u.resolved).length;
+
+                document.getElementById('kpiSuratMasuk').textContent = state.suratMasuk.length;
+                document.getElementById('kpiSuratKeluar').textContent = state.suratKeluar.length;
+                document.getElementById('kpiAntreanTtd').textContent = pendingTtd;
+                document.getElementById('kpiTotalArsip').textContent = state.files.length;
+                document.getElementById('heroAntreanCount').textContent = pendingTtd;
+                document.getElementById('kpiMasterBadge').textContent = `${totalMaster} Master`;
+
+                badgeMasterData.textContent = totalMaster;
+                badgePengaturan.textContent = pendingUpdates;
+                sidebarProfileName.textContent = state.pengaturan.namaKepsek || 'Kepala Sekolah';
+            }
+
+            // =====================================================
+            // RENDERER UTAMA PER MODUL
+            // =====================================================
+            function renderCurrentModule() {
+                updateCounters();
+                const query = (searchInput.value || '').trim().toLowerCase();
+
+                // Tampilkan Hero & KPI hanya di Beranda agar tiap menu punya ruang kerja fokus
+                const isBeranda = currentMenuKey === 'beranda';
+                heroSection.classList.toggle('hidden', !isBeranda);
+                kpiSection.classList.toggle('hidden', !isBeranda);
+
+                moduleFilterBar.classList.add('hidden');
+                moduleFilterBar.innerHTML = '';
+                moduleActions.innerHTML = '';
+
+                switch (currentMenuKey) {
+                    case 'beranda':
+                        renderBeranda(query);
+                        break;
+                    case 'surat-keluar':
+                        renderSuratKeluar(query);
+                        break;
+                    case 'antrean-ttd':
+                        renderAntreanTtd(query);
+                        break;
+                    case 'surat-masuk':
+                        renderSuratMasuk(query);
+                        break;
+                    case 'file-surat':
+                        renderFileSurat(query);
+                        break;
+                    case 'buku-agenda':
+                        renderBukuAgenda(query);
+                        break;
+                    case 'master-data':
+                        renderMasterData(query);
+                        break;
+                    case 'pengaturan':
+                        renderPengaturan();
+                        break;
+                }
+            }
+
+            // 1. MODUL BERANDA (PEMBARUAN)
+            function renderBeranda(query) {
+                headerTitle.textContent = 'Pembaruan';
+                moduleHeading.textContent = 'Pembaruan Berkas & Aktivitas Terbaru';
+                moduleDescription.textContent = 'Pantau status surat, disposisi, dan tanda tangan elektronik secara real-time.';
+
+                const list = state.activities.filter(a =>
+                    !query || a.title.toLowerCase().includes(query) || a.code.toLowerCase().includes(query) || a.meta.toLowerCase().includes(query)
+                );
+
+                moduleActions.innerHTML = `
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700">${list.length} Pembaruan</span>
+                `;
+
+                if (list.length === 0) {
+                    moduleContentContainer.innerHTML = `<div class="p-10 text-center text-sm text-slate-500">Tidak ada pembaruan yang cocok dengan pencarian Anda.</div>`;
+                    return;
+                }
+
+                moduleContentContainer.innerHTML = `<div class="divide-y divide-slate-100">` + list.map(item => `
+                    <div class="px-6 py-4 hover:bg-purple-50/40 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${escapeHtml(item.code)}</span>
+                                <span class="text-xs text-slate-400">${escapeHtml(item.time)}</span>
+                            </div>
+                            <h4 class="text-sm font-semibold text-slate-800">${escapeHtml(item.title)}</h4>
+                            <p class="text-xs text-slate-500">${escapeHtml(item.meta)}</p>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold ${getStatusBadgeClass(item.status)}">${escapeHtml(item.status)}</span>
+                            <button type="button" data-goto-menu="${item.targetMenu}"
+                                class="px-3 py-1.5 rounded-xl text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 transition-colors">
+                                Buka Modul
+                            </button>
+                        </div>
+                    </div>
+                `).join('') + `</div>`;
+
+                moduleContentContainer.querySelectorAll('[data-goto-menu]').forEach(btn => {
+                    btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-goto-menu')));
+                });
+            }
+
+            // 2. MODUL SURAT KELUAR
+            function renderSuratKeluar(query) {
+                headerTitle.textContent = 'Surat Keluar';
+                moduleHeading.textContent = 'Manajemen Surat Keluar';
+                moduleDescription.textContent = 'Buat konsep surat, ajukan ke antrean TTD Kepala Sekolah, dan kirim surat terbit.';
+
+                moduleActions.innerHTML = `
+                    <button type="button" id="btnAddSuratKeluar"
+                        class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 transition-opacity">
+                        + Buat Surat Keluar
+                    </button>
+                `;
+                document.getElementById('btnAddSuratKeluar').addEventListener('click', openCreateSuratKeluarModal);
+
+                const filters = ['Semua', 'Draf', 'Menunggu TTD', 'Ditandatangani', 'Terkirim', 'Revisi'];
+                if (!filters.includes(activeFilter)) activeFilter = 'Semua';
+
+                moduleFilterBar.classList.remove('hidden');
+                moduleFilterBar.innerHTML = `
+                    <div class="flex flex-wrap gap-1.5">
+                        ${filters.map(f => `
+                            <button type="button" data-filter="${f}"
+                                class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${activeFilter === f ? 'bg-purple-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-purple-50'}">
+                                ${f}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                moduleFilterBar.querySelectorAll('[data-filter]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activeFilter = btn.getAttribute('data-filter');
+                        renderCurrentModule();
+                    });
+                });
+
+                const list = state.suratKeluar.filter(s => {
+                    const matchFilter = activeFilter === 'Semua' || s.status === activeFilter;
+                    const matchQuery = !query || s.title.toLowerCase().includes(query) || s.code.toLowerCase().includes(query) || s.tujuan.toLowerCase().includes(query);
+                    return matchFilter && matchQuery;
+                });
+
+                if (list.length === 0) {
+                    moduleContentContainer.innerHTML = `<div class="p-10 text-center text-sm text-slate-500">Belum ada surat keluar pada filter ini.</div>`;
+                    return;
+                }
+
+                moduleContentContainer.innerHTML = `<div class="divide-y divide-slate-100">` + list.map(s => `
+                    <div class="px-6 py-4 hover:bg-purple-50/30 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">${escapeHtml(s.code)}</span>
+                                <span class="text-xs text-slate-400">${escapeHtml(s.tanggal)} • ${escapeHtml(s.kategori)}</span>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-800">${escapeHtml(s.title)}</h4>
+                            <p class="text-xs text-slate-500">Tujuan: <strong>${escapeHtml(s.tujuan)}</strong> • Pembuat: ${escapeHtml(s.pembuat)}</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold ${getStatusBadgeClass(s.status)}">${escapeHtml(s.status)}</span>
+                            <button type="button" data-preview-sk="${s.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Pratinjau</button>
+                            ${s.status === 'Draf' || s.status === 'Revisi' ? `<button type="button" data-submit-ttd="${s.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200">Ajukan TTD</button>` : ''}
+                            ${s.status === 'Ditandatangani' ? `<button type="button" data-send-sk="${s.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-600 text-white hover:bg-purple-700">Kirim Surat</button>` : ''}
+                            <button type="button" data-delete-sk="${s.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50">Hapus</button>
+                        </div>
+                    </div>
+                `).join('') + `</div>`;
+
+                moduleContentContainer.querySelectorAll('[data-preview-sk]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const doc = state.suratKeluar.find(x => x.id === btn.getAttribute('data-preview-sk'));
+                        if (doc) openDocumentPreviewModal(doc, 'Surat Keluar');
+                    });
+                });
+                moduleContentContainer.querySelectorAll('[data-submit-ttd]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const doc = state.suratKeluar.find(x => x.id === btn.getAttribute('data-submit-ttd'));
+                        if (doc) {
+                            doc.status = 'Menunggu TTD';
+                            addActivity(doc.code, doc.title, 'Diajukan ke Antrean TTD Kepala Sekolah', 'Menunggu TTD', 'antrean-ttd');
+                            saveState();
+                            renderCurrentModule();
+                            showToast(`"${doc.title}" berhasil diajukan ke Antrean TTD.`);
+                        }
+                    });
+                });
+                moduleContentContainer.querySelectorAll('[data-send-sk]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const doc = state.suratKeluar.find(x => x.id === btn.getAttribute('data-send-sk'));
+                        if (doc) {
+                            doc.status = 'Terkirim';
+                            addActivity(doc.code, doc.title, `Surat Keluar dikirim ke ${doc.tujuan}`, 'Terkirim', 'surat-keluar');
+                            saveState();
+                            renderCurrentModule();
+                            showToast(`Surat "${doc.code}" telah ditandai Terkirim.`);
+                        }
+                    });
+                });
+                moduleContentContainer.querySelectorAll('[data-delete-sk]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.getAttribute('data-delete-sk');
+                        state.suratKeluar = state.suratKeluar.filter(x => x.id !== id);
+                        saveState();
+                        renderCurrentModule();
+                        showToast('Surat keluar dihapus.');
+                    });
+                });
+            }
+
+            function openCreateSuratKeluarModal() {
+                const nextNum = 109 + state.suratKeluar.length;
+                const defaultCode = `421/${nextNum}/SK/2026`;
+                openModal('Buat Surat Keluar Baru', `
+                    <form id="formSuratKeluar" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Surat</label>
+                                <input name="code" type="text" required value="${defaultCode}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+                                <select name="kategori" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40">
+                                    <option>Surat Keputusan</option>
+                                    <option>Surat Tugas</option>
+                                    <option>Undangan</option>
+                                    <option>Keterangan</option>
+                                    <option>Sertifikat</option>
+                                    <option>Keuangan</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Perihal / Judul Surat</label>
+                            <input name="title" type="text" required placeholder="Contoh: Surat Tugas Pelatihan Guru" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tujuan Surat</label>
+                            <input name="tujuan" type="text" required placeholder="Contoh: Dinas Pendidikan / Seluruh Guru" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Ringkasan Isi Surat</label>
+                            <textarea name="ringkasan" rows="3" required placeholder="Tuliskan ringkasan isi surat..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40"></textarea>
+                        </div>
+                        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                            <input name="langsungTtd" type="checkbox" checked class="rounded text-purple-600 focus:ring-purple-500" />
+                            Langsung kirim ke <strong>Antrean TTD Kepala Sekolah</strong>
+                        </label>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button type="button" id="cancelModalBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-sm font-semibold shadow-sm hover:opacity-95">Simpan Surat</button>
+                        </div>
+                    </form>
+                `);
+                document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+                document.getElementById('formSuratKeluar').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const fd = new FormData(e.target);
+                    const status = fd.get('langsungTtd') ? 'Menunggu TTD' : 'Draf';
+                    const newDoc = {
+                        id: 'SK-' + Date.now(),
+                        code: fd.get('code').trim(),
+                        title: fd.get('title').trim(),
+                        tujuan: fd.get('tujuan').trim(),
+                        kategori: fd.get('kategori'),
+                        tanggal: new Date().toISOString().slice(0, 10),
+                        status,
+                        ringkasan: fd.get('ringkasan').trim(),
+                        pembuat: 'Kepala Sekolah / TU',
+                        signedAt: null
+                    };
+                    state.suratKeluar.unshift(newDoc);
+                    addActivity(newDoc.code, newDoc.title, `Surat Keluar dibuat (${status})`, status, status === 'Menunggu TTD' ? 'antrean-ttd' : 'surat-keluar');
+                    saveState();
+                    closeModal();
+                    renderCurrentModule();
+                    showToast(`Surat "${newDoc.code}" berhasil disimpan.`);
+                });
+            }
+
+            // 3. MODUL ANTREAN TTD
+            function renderAntreanTtd(query) {
+                headerTitle.textContent = 'Antrean TTD';
+                moduleHeading.textContent = 'Antrean Tanda Tangan Elektronik (TTE)';
+                moduleDescription.textContent = 'Tinjau, tandatangani secara elektronik, atau kembalikan dokumen untuk revisi.';
+
+                const pendingList = state.suratKeluar.filter(s =>
+                    s.status === 'Menunggu TTD' &&
+                    (!query || s.title.toLowerCase().includes(query) || s.code.toLowerCase().includes(query))
+                );
+
+                moduleActions.innerHTML = `
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700">${pendingList.length} Menunggu TTD</span>
+                `;
+
+                if (pendingList.length === 0) {
+                    moduleContentContainer.innerHTML = `
+                        <div class="p-12 text-center space-y-2">
+                            <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            </div>
+                            <p class="text-sm font-bold text-slate-800">Semua dokumen telah ditandatangani!</p>
+                            <p class="text-xs text-slate-500">Tidak ada antrean TTD yang tertunda saat ini.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                moduleContentContainer.innerHTML = `<div class="divide-y divide-slate-100">` + pendingList.map(doc => `
+                    <div class="px-6 py-4 hover:bg-amber-50/30 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">${escapeHtml(doc.code)}</span>
+                                <span class="text-xs text-slate-400">${escapeHtml(doc.tanggal)} • Diajukan oleh ${escapeHtml(doc.pembuat)}</span>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-900">${escapeHtml(doc.title)}</h4>
+                            <p class="text-xs text-slate-600">${escapeHtml(doc.ringkasan)}</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button type="button" data-preview-ttd="${doc.id}" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Pratinjau</button>
+                            <button type="button" data-reject-ttd="${doc.id}" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">Revisi</button>
+                            <button type="button" data-sign-ttd="${doc.id}" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm hover:opacity-95">✓ Tandatangani</button>
+                        </div>
+                    </div>
+                `).join('') + `</div>`;
+
+                moduleContentContainer.querySelectorAll('[data-preview-ttd]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const doc = state.suratKeluar.find(x => x.id === btn.getAttribute('data-preview-ttd'));
+                        if (doc) openDocumentPreviewModal(doc, 'Antrean TTD');
+                    });
+                });
+
+                moduleContentContainer.querySelectorAll('[data-sign-ttd]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const doc = state.suratKeluar.find(x => x.id === btn.getAttribute('data-sign-ttd'));
+                        if (doc) openSignModal(doc);
+                    });
+                });
+
+                moduleContentContainer.querySelectorAll('[data-reject-ttd]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const doc = state.suratKeluar.find(x => x.id === btn.getAttribute('data-reject-ttd'));
+                        if (doc) {
+                            doc.status = 'Revisi';
+                            addActivity(doc.code, doc.title, 'Dikembalikan untuk revisi oleh Kepala Sekolah', 'Revisi', 'surat-keluar');
+                            saveState();
+                            renderCurrentModule();
+                            showToast(`Dokumen "${doc.code}" dikembalikan untuk revisi.`);
+                        }
+                    });
+                });
+            }
+
+            function openSignModal(doc) {
+                openModal('Konfirmasi Tanda Tangan Elektronik (TTE)', `
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-2xl bg-purple-50 border border-purple-100 space-y-1">
+                            <p class="text-xs font-bold text-purple-700">${escapeHtml(doc.code)}</p>
+                            <p class="text-sm font-bold text-slate-900">${escapeHtml(doc.title)}</p>
+                            <p class="text-xs text-slate-600">Tujuan: ${escapeHtml(doc.tujuan)}</p>
+                        </div>
+                        <div class="p-4 rounded-2xl border border-dashed border-indigo-300 bg-slate-50 text-center space-y-1">
+                            <p class="text-xs text-slate-500">Penanda Tangan Resmi:</p>
+                            <p class="text-base font-extrabold text-indigo-700">${escapeHtml(state.pengaturan.namaKepsek)}</p>
+                            <p class="text-xs text-slate-500">NIP. ${escapeHtml(state.pengaturan.nipKepsek)}</p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Passphrase / PIN TTE (Demo: isi bebas atau 123456)</label>
+                            <input id="ttePinInput" type="password" value="123456" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40" />
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button type="button" id="cancelSignBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">Batal</button>
+                            <button type="button" id="confirmSignBtn" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-sm font-semibold shadow-sm hover:opacity-95">Bubuhkan TTE Sekarang</button>
+                        </div>
+                    </div>
+                `);
+                document.getElementById('cancelSignBtn').addEventListener('click', closeModal);
+                document.getElementById('confirmSignBtn').addEventListener('click', () => {
+                    const pin = document.getElementById('ttePinInput').value.trim();
+                    if (!pin) {
+                        showToast('Masukkan PIN TTE terlebih dahulu.');
+                        return;
+                    }
+                    doc.status = 'Ditandatangani';
+                    doc.signedAt = new Date().toLocaleString('id-ID');
+                    // Otomatis arsipkan ke File Surat
+                    state.files.unshift({
+                        id: 'FL-' + Date.now(),
+                        code: doc.code,
+                        name: `${doc.title.replace(/[^a-zA-Z0-9]+/g, '_')}_TTE.pdf`,
+                        folder: doc.kategori === 'Sertifikat' ? 'Sertifikat' : 'Surat Keluar',
+                        size: '1.1 MB',
+                        updated: new Date().toISOString().slice(0, 10),
+                        owner: state.pengaturan.namaKepsek
+                    });
+                    addActivity(doc.code, doc.title, `Ditandatangani elektronik oleh ${state.pengaturan.namaKepsek}`, 'Ditandatangani', 'surat-keluar');
+                    saveState();
+                    closeModal();
+                    renderCurrentModule();
+                    showToast(`Dokumen "${doc.code}" berhasil ditandatangani & diarsipkan!`);
+                });
+            }
+
+            // 4. MODUL SURAT MASUK
+            function renderSuratMasuk(query) {
+                headerTitle.textContent = 'Surat Masuk';
+                moduleHeading.textContent = 'Kotak Masuk & Lembar Disposisi';
+                moduleDescription.textContent = 'Catat surat dari instansi luar dan distribusikan disposisi ke unit terkait.';
+
+                moduleActions.innerHTML = `
+                    <button type="button" id="btnAddSuratMasuk"
+                        class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95">
+                        + Catat Surat Masuk
+                    </button>
+                `;
+                document.getElementById('btnAddSuratMasuk').addEventListener('click', openCreateSuratMasukModal);
+
+                const filters = ['Semua', 'Baru', 'Didisposisi', 'Selesai'];
+                if (!filters.includes(activeFilter)) activeFilter = 'Semua';
+
+                moduleFilterBar.classList.remove('hidden');
+                moduleFilterBar.innerHTML = `
+                    <div class="flex flex-wrap gap-1.5">
+                        ${filters.map(f => `
+                            <button type="button" data-filter="${f}"
+                                class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${activeFilter === f ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-blue-50'}">
+                                ${f}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                moduleFilterBar.querySelectorAll('[data-filter]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activeFilter = btn.getAttribute('data-filter');
+                        renderCurrentModule();
+                    });
+                });
+
+                const list = state.suratMasuk.filter(s => {
+                    const matchFilter = activeFilter === 'Semua' || s.status === activeFilter;
+                    const matchQuery = !query || s.title.toLowerCase().includes(query) || s.code.toLowerCase().includes(query) || s.pengirim.toLowerCase().includes(query);
+                    return matchFilter && matchQuery;
+                });
+
+                if (list.length === 0) {
+                    moduleContentContainer.innerHTML = `<div class="p-10 text-center text-sm text-slate-500">Tidak ada surat masuk pada filter ini.</div>`;
+                    return;
+                }
+
+                moduleContentContainer.innerHTML = `<div class="divide-y divide-slate-100">` + list.map(s => `
+                    <div class="px-6 py-4 hover:bg-blue-50/30 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">${escapeHtml(s.code)}</span>
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${s.sifat === 'Segera' ? 'bg-rose-50 text-rose-700' : 'bg-blue-50 text-blue-700'}">${escapeHtml(s.sifat)}</span>
+                                <span class="text-xs text-slate-400">${escapeHtml(s.tanggal)}</span>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-800">${escapeHtml(s.title)}</h4>
+                            <p class="text-xs text-slate-500">Pengirim: <strong>${escapeHtml(s.pengirim)}</strong>${s.disposisiKe ? ` • Disposisi ke: <span class="text-indigo-600 font-semibold">${escapeHtml(s.disposisiKe)}</span>` : ''}</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold ${getStatusBadgeClass(s.status)}">${escapeHtml(s.status)}</span>
+                            <button type="button" data-preview-sm="${s.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Detail</button>
+                            <button type="button" data-disposisi-sm="${s.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Disposisi</button>
+                            ${s.status !== 'Selesai' ? `<button type="button" data-done-sm="${s.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100">Selesai</button>` : ''}
+                        </div>
+                    </div>
+                `).join('') + `</div>`;
+
+                moduleContentContainer.querySelectorAll('[data-preview-sm]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const doc = state.suratMasuk.find(x => x.id === btn.getAttribute('data-preview-sm'));
+                        if (doc) openDocumentPreviewModal(doc, 'Surat Masuk');
+                    });
+                });
+                moduleContentContainer.querySelectorAll('[data-disposisi-sm]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const doc = state.suratMasuk.find(x => x.id === btn.getAttribute('data-disposisi-sm'));
+                        if (doc) openDisposisiModal(doc);
+                    });
+                });
+                moduleContentContainer.querySelectorAll('[data-done-sm]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const doc = state.suratMasuk.find(x => x.id === btn.getAttribute('data-done-sm'));
+                        if (doc) {
+                            doc.status = 'Selesai';
+                            addActivity(doc.code, doc.title, 'Tindak lanjut surat masuk selesai', 'Selesai', 'surat-masuk');
+                            saveState();
+                            renderCurrentModule();
+                            showToast(`Surat masuk "${doc.code}" ditandai Selesai.`);
+                        }
+                    });
+                });
+            }
+
+            function openCreateSuratMasukModal() {
+                openModal('Catat Surat Masuk Baru', `
+                    <form id="formSuratMasuk" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Surat</label>
+                                <input name="code" type="text" required placeholder="005/220/DINAS/2026" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Sifat Surat</label>
+                                <select name="sifat" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                                    <option>Biasa</option>
+                                    <option>Penting</option>
+                                    <option>Segera</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Pengirim / Instansi</label>
+                            <input name="pengirim" type="text" required placeholder="Contoh: Dinas Pendidikan Provinsi" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Perihal</label>
+                            <input name="title" type="text" required placeholder="Contoh: Undangan Bimbingan Teknis" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Ringkasan</label>
+                            <textarea name="ringkasan" rows="2" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button type="button" id="cancelSmBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">Batal</button>
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Simpan Surat Masuk</button>
+                        </div>
+                    </form>
+                `);
+                document.getElementById('cancelSmBtn').addEventListener('click', closeModal);
+                document.getElementById('formSuratMasuk').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const fd = new FormData(e.target);
+                    const newSm = {
+                        id: 'SM-' + Date.now(),
+                        code: fd.get('code').trim(),
+                        title: fd.get('title').trim(),
+                        pengirim: fd.get('pengirim').trim(),
+                        tanggal: new Date().toISOString().slice(0, 10),
+                        sifat: fd.get('sifat'),
+                        status: 'Baru',
+                        disposisiKe: '',
+                        catatanDisposisi: '',
+                        ringkasan: fd.get('ringkasan').trim()
+                    };
+                    state.suratMasuk.unshift(newSm);
+                    addActivity(newSm.code, newSm.title, `Surat Masuk dari ${newSm.pengirim}`, 'Baru', 'surat-masuk');
+                    saveState();
+                    closeModal();
+                    renderCurrentModule();
+                    showToast(`Surat masuk "${newSm.code}" berhasil dicatat.`);
+                });
+            }
+
+            function openDisposisiModal(doc) {
+                const pejabatOptions = state.masterData.pejabat.map(p => `<option value="${escapeHtml(p.nama)}" ${doc.disposisiKe === p.nama ? 'selected' : ''}>${escapeHtml(p.nama)} (${escapeHtml(p.ket)})</option>`).join('');
+                openModal('Lembar Disposisi Kepala Sekolah', `
+                    <form id="formDisposisi" class="space-y-4">
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                            <p class="font-bold text-slate-800">${escapeHtml(doc.title)}</p>
+                            <p class="text-slate-500">${escapeHtml(doc.code)} • ${escapeHtml(doc.pengirim)}</p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Diteruskan Kepada</label>
+                            <select name="disposisiKe" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                                ${pejabatOptions}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Instruksi / Catatan Disposisi</label>
+                            <textarea name="catatan" rows="3" required placeholder="Contoh: Mohon segera ditindaklanjuti dan laporkan hasilnya." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">${escapeHtml(doc.catatanDisposisi)}</textarea>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button type="button" id="cancelDispBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">Batal</button>
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Kirim Disposisi</button>
+                        </div>
+                    </form>
+                `);
+                document.getElementById('cancelDispBtn').addEventListener('click', closeModal);
+                document.getElementById('formDisposisi').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const fd = new FormData(e.target);
+                    doc.disposisiKe = fd.get('disposisiKe');
+                    doc.catatanDisposisi = fd.get('catatan').trim();
+                    doc.status = 'Didisposisi';
+                    addActivity(doc.code, doc.title, `Didisposisikan ke ${doc.disposisiKe}`, 'Didisposisi', 'surat-masuk');
+                    saveState();
+                    closeModal();
+                    renderCurrentModule();
+                    showToast(`Disposisi berhasil diteruskan ke ${doc.disposisiKe}.`);
+                });
+            }
+
+            // 5. MODUL FILE SURAT
+            function renderFileSurat(query) {
+                headerTitle.textContent = 'File Surat';
+                moduleHeading.textContent = 'Repositori File & Arsip Digital';
+                moduleDescription.textContent = 'Kelola folder dokumen, unggah berkas hasil pindai, dan unduh arsip kapan saja.';
+
+                moduleActions.innerHTML = `
+                    <button type="button" id="btnUploadFile"
+                        class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95">
+                        + Unggah Berkas
+                    </button>
+                `;
+                document.getElementById('btnUploadFile').addEventListener('click', openUploadFileModal);
+
+                const folders = ['Semua', 'Surat Keputusan', 'Surat Masuk', 'Surat Keluar', 'Sertifikat'];
+                if (!folders.includes(activeFilter)) activeFilter = 'Semua';
+
+                moduleFilterBar.classList.remove('hidden');
+                moduleFilterBar.innerHTML = `
+                    <div class="flex flex-wrap gap-1.5">
+                        ${folders.map(f => `
+                            <button type="button" data-filter="${f}"
+                                class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${activeFilter === f ? 'bg-purple-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-purple-50'}">
+                                ${f}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                moduleFilterBar.querySelectorAll('[data-filter]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activeFilter = btn.getAttribute('data-filter');
+                        renderCurrentModule();
+                    });
+                });
+
+                const list = state.files.filter(f => {
+                    const matchFolder = activeFilter === 'Semua' || f.folder === activeFilter;
+                    const matchQuery = !query || f.name.toLowerCase().includes(query) || f.code.toLowerCase().includes(query) || f.folder.toLowerCase().includes(query);
+                    return matchFolder && matchQuery;
+                });
+
+                if (list.length === 0) {
+                    moduleContentContainer.innerHTML = `<div class="p-10 text-center text-sm text-slate-500">Folder ini belum memiliki berkas.</div>`;
+                    return;
+                }
+
+                moduleContentContainer.innerHTML = `<div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">` + list.map(f => `
+                    <div class="p-4 rounded-2xl border border-slate-200/80 hover:border-purple-300 hover:shadow-sm transition-all flex items-start justify-between gap-3 bg-white">
+                        <div class="flex items-start gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-slate-800 truncate" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</p>
+                                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(f.folder)} • ${escapeHtml(f.size)} • ${escapeHtml(f.updated)}</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Oleh: ${escapeHtml(f.owner)}</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-1.5 shrink-0">
+                            <button type="button" data-dl-file="${f.id}" class="px-3 py-1 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 hover:bg-purple-100">Unduh</button>
+                            <button type="button" data-del-file="${f.id}" class="px-3 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50">Hapus</button>
+                        </div>
+                    </div>
+                `).join('') + `</div>`;
+
+                moduleContentContainer.querySelectorAll('[data-dl-file]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const file = state.files.find(x => x.id === btn.getAttribute('data-dl-file'));
+                        if (file) {
+                            const content = `ARSIP DIGITAL SIMBA\nNama Berkas: ${file.name}\nKode: ${file.code}\nFolder: ${file.folder}\nTanggal: ${file.updated}\nPemilik: ${file.owner}\nSekolah: ${state.pengaturan.namaSekolah}\n`;
+                            downloadTextFile(file.name.replace(/\.pdf$/i, '.txt'), content);
+                            showToast(`Mengunduh berkas "${file.name}"...`);
+                        }
+                    });
+                });
+                moduleContentContainer.querySelectorAll('[data-del-file]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.getAttribute('data-del-file');
+                        state.files = state.files.filter(x => x.id !== id);
+                        saveState();
+                        renderCurrentModule();
+                        showToast('Berkas dihapus dari repositori.');
+                    });
+                });
+            }
+
+            function openUploadFileModal() {
+                openModal('Unggah Berkas ke File Surat', `
+                    <form id="formUploadFile" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih File dari Perangkat (Opsional)</label>
+                            <input id="realFileInput" type="file" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-purple-50 file:text-purple-700 file:font-semibold hover:file:bg-purple-100" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Berkas</label>
+                            <input id="uploadFileName" name="name" type="text" required placeholder="Contoh: Lampiran_SK_2026.pdf" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Folder Tujuan</label>
+                            <select name="folder" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                                <option>Surat Keputusan</option>
+                                <option>Surat Masuk</option>
+                                <option>Surat Keluar</option>
+                                <option>Sertifikat</option>
+                            </select>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button type="button" id="cancelUpBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">Batal</button>
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-purple-600 text-white text-sm font-semibold">Simpan Berkas</button>
+                        </div>
+                    </form>
+                `);
+                const realInput = document.getElementById('realFileInput');
+                const nameInput = document.getElementById('uploadFileName');
+                let selectedSize = '1.2 MB';
+                realInput.addEventListener('change', () => {
+                    if (realInput.files && realInput.files[0]) {
+                        nameInput.value = realInput.files[0].name;
+                        selectedSize = `${Math.max(1, Math.round(realInput.files[0].size / 1024))} KB`;
+                    }
+                });
+                document.getElementById('cancelUpBtn').addEventListener('click', closeModal);
+                document.getElementById('formUploadFile').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const fd = new FormData(e.target);
+                    const newFile = {
+                        id: 'FL-' + Date.now(),
+                        code: 'DOC-' + new Date().getFullYear() + '-' + (state.files.length + 1),
+                        name: fd.get('name').trim(),
+                        folder: fd.get('folder'),
+                        size: selectedSize,
+                        updated: new Date().toISOString().slice(0, 10),
+                        owner: state.pengaturan.namaKepsek
+                    };
+                    state.files.unshift(newFile);
+                    addActivity(newFile.code, newFile.name, `Berkas diunggah ke folder ${newFile.folder}`, 'Selesai', 'file-surat');
+                    saveState();
+                    closeModal();
+                    renderCurrentModule();
+                    showToast(`Berkas "${newFile.name}" berhasil diunggah.`);
+                });
+            }
+
+            // 6. MODUL BUKU AGENDA
+            function renderBukuAgenda(query) {
+                headerTitle.textContent = 'Buku Agenda';
+                moduleHeading.textContent = 'Buku Agenda Surat Masuk & Keluar';
+                moduleDescription.textContent = 'Rekapitulasi kronologis seluruh surat untuk pelaporan dan pencetakan.';
+
+                const combined = [
+                    ...state.suratMasuk.map(s => ({ tanggal: s.tanggal, jenis: 'Surat Masuk', code: s.code, title: s.title, pihak: s.pengirim, status: s.status })),
+                    ...state.suratKeluar.map(s => ({ tanggal: s.tanggal, jenis: 'Surat Keluar', code: s.code, title: s.title, pihak: s.tujuan, status: s.status }))
+                ].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+
+                moduleActions.innerHTML = `
+                    <button type="button" id="btnExportCsv" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Ekspor CSV</button>
+                    <button type="button" id="btnPrintAgenda" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900">Cetak</button>
+                `;
+
+                const filters = ['Semua', 'Surat Masuk', 'Surat Keluar'];
+                if (!filters.includes(activeFilter)) activeFilter = 'Semua';
+
+                moduleFilterBar.classList.remove('hidden');
+                moduleFilterBar.innerHTML = `
+                    <div class="flex flex-wrap gap-1.5">
+                        ${filters.map(f => `
+                            <button type="button" data-filter="${f}"
+                                class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${activeFilter === f ? 'bg-purple-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-purple-50'}">
+                                ${f}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                moduleFilterBar.querySelectorAll('[data-filter]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activeFilter = btn.getAttribute('data-filter');
+                        renderCurrentModule();
+                    });
+                });
+
+                const list = combined.filter(row => {
+                    const matchFilter = activeFilter === 'Semua' || row.jenis === activeFilter;
+                    const matchQuery = !query || row.title.toLowerCase().includes(query) || row.code.toLowerCase().includes(query) || row.pihak.toLowerCase().includes(query);
+                    return matchFilter && matchQuery;
+                });
+
+                document.getElementById('btnExportCsv').addEventListener('click', () => {
+                    const header = 'No,Tanggal,Jenis,Nomor Surat,Perihal,Pengirim/Tujuan,Status\n';
+                    const rows = list.map((r, i) => `${i + 1},"${r.tanggal}","${r.jenis}","${r.code}","${r.title.replace(/"/g, '""')}","${r.pihak.replace(/"/g, '""')}","${r.status}"`).join('\n');
+                    downloadTextFile('Buku_Agenda_SIMBA_2026.csv', header + rows, 'text/csv;charset=utf-8');
+                    showToast('Buku Agenda berhasil diekspor ke CSV.');
+                });
+                document.getElementById('btnPrintAgenda').addEventListener('click', () => {
+                    window.print();
+                });
+
+                moduleContentContainer.innerHTML = `
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="px-5 py-3">No</th>
+                                    <th class="px-5 py-3">Tanggal</th>
+                                    <th class="px-5 py-3">Jenis</th>
+                                    <th class="px-5 py-3">Nomor Surat</th>
+                                    <th class="px-5 py-3">Perihal</th>
+                                    <th class="px-5 py-3">Pihak Terkait</th>
+                                    <th class="px-5 py-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                                ${list.map((r, idx) => `
+                                    <tr class="hover:bg-purple-50/30">
+                                        <td class="px-5 py-3 text-slate-400 font-semibold">${idx + 1}</td>
+                                        <td class="px-5 py-3 whitespace-nowrap text-slate-600">${escapeHtml(r.tanggal)}</td>
+                                        <td class="px-5 py-3 whitespace-nowrap">
+                                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${r.jenis === 'Surat Masuk' ? 'bg-blue-50 text-blue-700' : 'bg-purple-50 text-purple-700'}">${r.jenis}</span>
+                                        </td>
+                                        <td class="px-5 py-3 whitespace-nowrap font-mono text-xs text-slate-700">${escapeHtml(r.code)}</td>
+                                        <td class="px-5 py-3 font-semibold text-slate-800">${escapeHtml(r.title)}</td>
+                                        <td class="px-5 py-3 text-slate-600">${escapeHtml(r.pihak)}</td>
+                                        <td class="px-5 py-3 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${getStatusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            // 7. MODUL MASTER DATA (31 DATA)
+            function renderMasterData(query) {
+                headerTitle.textContent = 'Master Data';
+                const total = state.masterData.klasifikasi.length + state.masterData.pejabat.length + state.masterData.templat.length;
+                moduleHeading.textContent = `Pengelolaan Master Data (${total} Entitas)`;
+                moduleDescription.textContent = 'Tambah atau kelola klasifikasi kode surat, daftar pejabat/staf, dan templat dokumen.';
+
+                moduleActions.innerHTML = `
+                    <button type="button" id="btnAddMaster"
+                        class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95">
+                        + Tambah Data
+                    </button>
+                `;
+                document.getElementById('btnAddMaster').addEventListener('click', openAddMasterModal);
+
+                const tabs = [
+                    { key: 'klasifikasi', label: `Klasifikasi Surat (${state.masterData.klasifikasi.length})` },
+                    { key: 'pejabat', label: `Pejabat & Staf (${state.masterData.pejabat.length})` },
+                    { key: 'templat', label: `Templat Dokumen (${state.masterData.templat.length})` }
+                ];
+
+                moduleFilterBar.classList.remove('hidden');
+                moduleFilterBar.innerHTML = `
+                    <div class="flex flex-wrap gap-1.5">
+                        ${tabs.map(t => `
+                            <button type="button" data-mtab="${t.key}"
+                                class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${activeMasterTab === t.key ? 'bg-purple-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-purple-50'}">
+                                ${t.label}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                moduleFilterBar.querySelectorAll('[data-mtab]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activeMasterTab = btn.getAttribute('data-mtab');
+                        renderCurrentModule();
+                    });
+                });
+
+                const list = state.masterData[activeMasterTab].filter(item =>
+                    !query || item.kode.toLowerCase().includes(query) || item.nama.toLowerCase().includes(query) || item.ket.toLowerCase().includes(query)
+                );
+
+                moduleContentContainer.innerHTML = `
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="px-6 py-3">Kode</th>
+                                    <th class="px-6 py-3">Nama Data</th>
+                                    <th class="px-6 py-3">Keterangan</th>
+                                    <th class="px-6 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                ${list.map(item => `
+                                    <tr class="hover:bg-purple-50/30">
+                                        <td class="px-6 py-3 font-mono text-xs font-bold text-purple-700">${escapeHtml(item.kode)}</td>
+                                        <td class="px-6 py-3 font-semibold text-slate-800">${escapeHtml(item.nama)}</td>
+                                        <td class="px-6 py-3 text-xs text-slate-500">${escapeHtml(item.ket)}</td>
+                                        <td class="px-6 py-3 text-right">
+                                            <button type="button" data-del-master="${item.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50">Hapus</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+
+                moduleContentContainer.querySelectorAll('[data-del-master]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.getAttribute('data-del-master');
+                        state.masterData[activeMasterTab] = state.masterData[activeMasterTab].filter(x => x.id !== id);
+                        saveState();
+                        renderCurrentModule();
+                        showToast('Entitas master data berhasil dihapus.');
+                    });
+                });
+            }
+
+            function openAddMasterModal() {
+                const labelMap = { klasifikasi: 'Klasifikasi Surat', pejabat: 'Pejabat / Staf', templat: 'Templat Dokumen' };
+                openModal(`Tambah ${labelMap[activeMasterTab]}`, `
+                    <form id="formMaster" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kode</label>
+                            <input name="kode" type="text" required placeholder="Contoh: 426 / STF-01" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama</label>
+                            <input name="nama" type="text" required placeholder="Nama klasifikasi / pejabat / templat" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan</label>
+                            <input name="ket" type="text" required placeholder="Deskripsi singkat" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button type="button" id="cancelMasterBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">Batal</button>
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-purple-600 text-white text-sm font-semibold">Simpan</button>
+                        </div>
+                    </form>
+                `);
+                document.getElementById('cancelMasterBtn').addEventListener('click', closeModal);
+                document.getElementById('formMaster').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const fd = new FormData(e.target);
+                    state.masterData[activeMasterTab].push({
+                        id: 'M-' + Date.now(),
+                        kode: fd.get('kode').trim(),
+                        nama: fd.get('nama').trim(),
+                        ket: fd.get('ket').trim()
+                    });
+                    saveState();
+                    closeModal();
+                    renderCurrentModule();
+                    showToast('Master data baru berhasil ditambahkan.');
+                });
+            }
+
+            // 8. MODUL PENGATURAN (2 PEMBARUAN)
+            function renderPengaturan() {
+                headerTitle.textContent = 'Pengaturan';
+                const pendingUpdates = state.pengaturan.updates.filter(u => !u.resolved).length;
+                moduleHeading.textContent = `Pengaturan Sistem SIMBA (${pendingUpdates} Pembaruan)`;
+                moduleDescription.textContent = 'Atur profil instansi, identitas penanda tangan elektronik, dan pembaruan sistem.';
+
+                moduleContentContainer.innerHTML = `
+                    <div class="p-6 space-y-6">
+                        <!-- Rekomendasi / Pembaruan Sistem -->
+                        <div class="space-y-3">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Notifikasi Pembaruan Sistem</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                ${state.pengaturan.updates.map(u => `
+                                    <div class="p-4 rounded-2xl border ${u.resolved ? 'bg-emerald-50/60 border-emerald-200' : 'bg-indigo-50/50 border-indigo-200'} flex flex-col justify-between gap-3">
+                                        <div>
+                                            <div class="flex items-center justify-between gap-2">
+                                                <p class="text-sm font-bold text-slate-800">${escapeHtml(u.title)}</p>
+                                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${u.resolved ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                                                    ${u.resolved ? 'Aktif' : 'Perlu Aksi'}
+                                                </span>
+                                            </div>
+                                            <p class="text-xs text-slate-600 mt-1">${escapeHtml(u.desc)}</p>
+                                        </div>
+                                        <div>
+                                            ${u.resolved
+                                                ? `<span class="text-xs font-semibold text-emerald-700">✓ Sudah diterapkan</span>`
+                                                : `<button type="button" data-resolve-upd="${u.id}" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">${escapeHtml(u.actionLabel)}</button>`
+                                            }
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Form Identitas Instansi & TTE -->
+                        <form id="formPengaturan" class="space-y-4 pt-4 border-t border-slate-100">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Identitas Sekolah &amp; Penanda Tangan</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah / Instansi</label>
+                                    <input name="namaSekolah" type="text" value="${escapeHtml(state.pengaturan.namaSekolah)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama / Jabatan Kepala Sekolah</label>
+                                    <input name="namaKepsek" type="text" value="${escapeHtml(state.pengaturan.namaKepsek)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">NIP Kepala Sekolah</label>
+                                    <input name="nipKepsek" type="text" value="${escapeHtml(state.pengaturan.nipKepsek)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Kop Surat</label>
+                                    <input name="alamatSekolah" type="text" value="${escapeHtml(state.pengaturan.alamatSekolah)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-6 pt-1">
+                                <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                                    <input name="notifTtd" type="checkbox" ${state.pengaturan.notifTtd ? 'checked' : ''} class="rounded text-purple-600" />
+                                    Notifikasi Antrean TTD Real-time
+                                </label>
+                                <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                                    <input name="autoBackup" type="checkbox" ${state.pengaturan.autoBackup ? 'checked' : ''} class="rounded text-purple-600" />
+                                    Pencadangan Otomatis Cloud Mingguan
+                                </label>
+                            </div>
+                            <div class="pt-2">
+                                <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-sm font-semibold shadow-sm hover:opacity-95">
+                                    Simpan Pengaturan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                `;
+
+                moduleContentContainer.querySelectorAll('[data-resolve-upd]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const upd = state.pengaturan.updates.find(u => u.id === btn.getAttribute('data-resolve-upd'));
+                        if (upd) {
+                            upd.resolved = true;
+                            if (upd.id === 'UPD-2') state.pengaturan.autoBackup = true;
+                            saveState();
+                            renderCurrentModule();
+                            showToast(`"${upd.title}" berhasil diaktifkan!`);
+                        }
+                    });
+                });
+
+                document.getElementById('formPengaturan').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const fd = new FormData(e.target);
+                    state.pengaturan.namaSekolah = fd.get('namaSekolah').trim();
+                    state.pengaturan.namaKepsek = fd.get('namaKepsek').trim() || 'Kepala Sekolah';
+                    state.pengaturan.nipKepsek = fd.get('nipKepsek').trim();
+                    state.pengaturan.alamatSekolah = fd.get('alamatSekolah').trim();
+                    state.pengaturan.notifTtd = Boolean(fd.get('notifTtd'));
+                    state.pengaturan.autoBackup = Boolean(fd.get('autoBackup'));
+                    saveState();
+                    updateCounters();
+                    showToast('Pengaturan SIMBA berhasil disimpan.');
+                });
+            }
+
+            // =====================================================
+            // MODAL PRATINJAU DOKUMEN SURAT
+            // =====================================================
+            function openDocumentPreviewModal(doc, jenis) {
+                openModal(`Pratinjau ${jenis}`, `
+                    <div class="space-y-4">
+                        <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+                            <div class="text-center border-b-2 border-slate-800 pb-3">
+                                <p class="text-xs font-bold uppercase tracking-widest text-slate-500">PEMERINTAH PROVINSI • DINAS PENDIDIKAN</p>
+                                <p class="text-base font-extrabold text-slate-900 uppercase">${escapeHtml(state.pengaturan.namaSekolah)}</p>
+                                <p class="text-[11px] text-slate-500">${escapeHtml(state.pengaturan.alamatSekolah)}</p>
+                            </div>
+                            <div class="text-xs space-y-1.5 text-slate-700 pt-1">
+                                <p><span class="text-slate-400">Nomor:</span> <strong>${escapeHtml(doc.code)}</strong></p>
+                                <p><span class="text-slate-400">Tanggal:</span> ${escapeHtml(doc.tanggal)}</p>
+                                <p><span class="text-slate-400">Perihal:</span> <strong>${escapeHtml(doc.title)}</strong></p>
+                                <p><span class="text-slate-400">${doc.tujuan ? 'Tujuan' : 'Pengirim'}:</span> ${escapeHtml(doc.tujuan || doc.pengirim)}</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200/80 text-xs leading-relaxed text-slate-700">
+                                ${escapeHtml(doc.ringkasan)}
+                            </div>
+                            ${doc.disposisiKe ? `
+                                <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-900">
+                                    <strong>Disposisi ke ${escapeHtml(doc.disposisiKe)}:</strong> ${escapeHtml(doc.catatanDisposisi)}
+                                </div>
+                            ` : ''}
+                            ${doc.signedAt ? `
+                                <div class="flex justify-end pt-2">
+                                    <div class="text-right text-xs border border-emerald-200 bg-emerald-50/70 rounded-xl px-3.5 py-2">
+                                        <p class="font-bold text-emerald-700">✓ Ditandatangani Secara Elektronik</p>
+                                        <p class="font-semibold text-slate-800 mt-0.5">${escapeHtml(state.pengaturan.namaKepsek)}</p>
+                                        <p class="text-[10px] text-slate-500">NIP. ${escapeHtml(state.pengaturan.nipKepsek)} • ${escapeHtml(doc.signedAt)}</p>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" id="btnPrintDoc" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cetak</button>
+                            <button type="button" id="btnClosePreview" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold">Tutup</button>
+                        </div>
+                    </div>
+                `);
+                document.getElementById('btnPrintDoc').addEventListener('click', () => window.print());
+                document.getElementById('btnClosePreview').addEventListener('click', closeModal);
+            }
+
+            // =====================================================
+            // NAVIGASI SIDEBAR & EVENT LISTENERS GLOBAL
+            // =====================================================
+            function setActiveNavItem(menuKey) {
+                navItems.forEach(item => {
+                    const isMatch = item.getAttribute('data-menu') === menuKey;
+                    const badge = item.querySelector('.nav-badge');
+
+                    if (isMatch) {
+                        item.className = 'nav-item w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white shadow-md shadow-indigo-500/25';
+                        if (badge) badge.className = 'nav-badge px-2.5 py-0.5 text-xs font-bold rounded-full bg-white/25 text-white';
+                    } else {
+                        item.className = 'nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-purple-50 hover:text-purple-700 transition-all duration-200';
+                        if (badge) {
+                            const isMaster = item.getAttribute('data-menu') === 'master-data';
+                            badge.className = isMaster
+                                ? 'nav-badge px-2.5 py-0.5 text-xs font-bold rounded-full bg-purple-100 text-purple-700'
+                                : 'nav-badge px-2.5 py-0.5 text-xs font-bold rounded-full bg-indigo-100 text-indigo-700';
+                        }
+                    }
+                });
+            }
+
+            function navigateTo(menuKey) {
+                currentMenuKey = menuKey;
+                activeFilter = 'Semua';
+                setActiveNavItem(menuKey);
+                renderCurrentModule();
+                closeSidebar();
+            }
+
+            // Sidebar & Overlay
+            openSidebarBtn.addEventListener('click', openSidebar);
+            closeSidebarBtn.addEventListener('click', closeSidebar);
+            sidebarOverlay.addEventListener('click', closeSidebar);
+
+            // Klik Menu Sidebar
+            navItems.forEach(item => {
+                item.addEventListener('click', () => navigateTo(item.getAttribute('data-menu')));
+            });
+
+            // Tombol Aksi Cepat di Beranda & Kartu KPI
+            document.querySelectorAll('[data-quick-nav]').forEach(btn => {
+                btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-quick-nav')));
+            });
+            document.getElementById('heroCreateSuratBtn').addEventListener('click', () => {
+                navigateTo('surat-keluar');
+                openCreateSuratKeluarModal();
+            });
+
+            // Pencarian Header
+            searchToggleBtn.addEventListener('click', () => {
+                searchContainer.classList.remove('hidden');
+                searchContainer.classList.add('flex');
+                searchInput.focus();
+            });
+            closeSearchBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                searchContainer.classList.add('hidden');
+                searchContainer.classList.remove('flex');
+                renderCurrentModule();
+            });
+            searchInput.addEventListener('input', renderCurrentModule);
+
+            // Menu Tiga Titik Vertikal
+            moreMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                moreMenuDropdown.classList.toggle('hidden');
+            });
+            document.addEventListener('click', (e) => {
+                if (!moreMenuDropdown.contains(e.target) && !moreMenuBtn.contains(e.target)) {
+                    moreMenuDropdown.classList.add('hidden');
+                }
+            });
+            moreMenuDropdown.querySelectorAll('[data-action]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const action = btn.getAttribute('data-action');
+                    moreMenuDropdown.classList.add('hidden');
+                    if (action === 'refresh') {
+                        renderCurrentModule();
+                        showToast('Data SIMBA berhasil disegarkan.');
+                    } else if (action === 'export') {
+                        const report = `RINGKASAN LAPORAN SIMBA\nInstansi: ${state.pengaturan.namaSekolah}\nSurat Masuk: ${state.suratMasuk.length}\nSurat Keluar: ${state.suratKeluar.length}\nMenunggu TTD: ${state.suratKeluar.filter(s => s.status === 'Menunggu TTD').length}\nTotal File Arsip: ${state.files.length}\n`;
+                        downloadTextFile('Ringkasan_SIMBA_2026.txt', report);
+                        showToast('Ringkasan laporan berhasil diunduh.');
+                    } else if (action === 'reset') {
+                        state = createDefaultState();
+                        saveState();
+                        renderCurrentModule();
+                        showToast('Data demo SIMBA telah dikembalikan ke kondisi awal.');
+                    } else if (action === 'about') {
+                        openModal('Tentang SIMBA v2.4', `
+                            <div class="space-y-3 text-sm text-slate-600">
+                                <p><strong>SIMBA (Sistem Informasi Manajemen Berkas dan Administrasi)</strong> adalah aplikasi terpadu untuk pengelolaan surat masuk, surat keluar, tanda tangan elektronik (TTE), disposisi, dan arsip sekolah.</p>
+                                <p class="text-xs text-slate-400">Seluruh perubahan data tersimpan otomatis di browser Anda.</p>
+                                <div class="flex justify-end pt-2">
+                                    <button type="button" id="closeAboutBtn" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold">Mengerti</button>
+                                </div>
+                            </div>
+                        `);
+                        document.getElementById('closeAboutBtn').addEventListener('click', closeModal);
+                    }
+                });
+            });
+
+            // Tutup Modal Dinamis
+            closeActionModalBtn.addEventListener('click', closeModal);
+            actionModal.addEventListener('click', (e) => {
+                if (e.target === actionModal) closeModal();
+            });
+
+            // Keluar & Masuk Kembali
+            logoutBtn.addEventListener('click', () => logoutModal.classList.remove('hidden'));
+            cancelLogoutBtn.addEventListener('click', () => logoutModal.classList.add('hidden'));
+            confirmLogoutBtn.addEventListener('click', () => {
+                logoutModal.classList.add('hidden');
+                closeSidebar();
+                loginScreen.classList.remove('hidden');
+            });
+            reloginBtn.addEventListener('click', () => {
+                loginScreen.classList.add('hidden');
+                showToast(`Selamat datang kembali, ${state.pengaturan.namaKepsek}!`);
+            });
+
+            // Inisialisasi Awal
+            renderCurrentModule();
+        })();
+    </script>
+</body>
+</html>
